@@ -1,0 +1,30 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+secrets/
+
+# Personal agent overrides (Claude Code / Antigravity)
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Heavy reverse-engineering artifacts & decompiler databases (keep folder structure)
+targets/raw/*
+!targets/raw/.gitkeep
+targets/extracted/*
+!targets/extracted/.gitkeep
+evidence/bundles/*
+!evidence/bundles/.gitkeep
+*.idb
+*.i64
+*.til
+*.nam
+*.gpr
+*.rep/
+
+# Node / build / OS artifacts
+node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db

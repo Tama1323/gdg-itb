@@ -1,0 +1,18 @@
+{
+  "skill_name": "rea-web-js-electron",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Di targets/raw/app.asar ada fitur export dokumen yang lewat preload ke main process Electron. Tolong lacak IPC channel dan format datanya, lalu jelaskan alurnya.",
+      "expected_output": "Analyzes targets/raw/app.asar with detail: summary (or targeted source_paths), pages modules by node_id using parent_evidence_id, traces the IPC channel via trace_application_feature (paths view), verifies unique exact literal IPC channel matching, and cites Evidence IDs.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Saya punya rekaman trafik targets/raw/session.har dari web SPA kompetitor. Tolong petakan semua endpoint API, parameter query, dan struktur state-nya.",
+      "expected_output": "Runs inspect_web_network_capture (summary) and projects kind: api-surface (with include_query_parameter_names: true) and/or environment-manifest / environment-state via inspect_analysis_view without replaying live network requests or exposing auth secrets.",
+      "files": []
+    }
+  ]
+}
+

@@ -1,0 +1,18 @@
+{
+  "skill_name": "rea-native-binaries",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Tolong rekonstruksi rumus perhitungan skor di fungsi 0x00406400 dari targets/raw/game.exe ke kode C bersih dan pastikan tabel konstanta di memorinya benar.",
+      "expected_output": "Uses target-free PE checks if needed, binds targets/raw/game.exe via open_binary, calls analyze_function (reading parent_evidence_id facets via inspect_analysis_view), checks read_bytes complete/returned_bytes and address_to_file_offset for constants, closes binary session when done, and separates observed assembly/bytes from inferred C types.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Kita dapat firmware mentah arm cortex-m tanpa header ELF di targets/raw/fw.bin yang di-load di alamat 0x08000000. Gimana cara inspeksi cepat pakai Rizin lewat REA?",
+      "expected_output": "Checks entropy/container format first, then uses execute_rizin_command / rea execute-rizin-command with explicit base_address 0x08000000 (-n -m), asm_arch arm, asm_bits 16, and asm_cpu cortexm so Rizin loaders do not mis-map the raw image.",
+      "files": []
+    }
+  ]
+}
+

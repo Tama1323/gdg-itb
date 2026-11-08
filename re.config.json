@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "project": "rea-reverse-engineering-workspace",
+  "target": {
+    "name": "unconfigured",
+    "slug": "unconfigured",
+    "type": "auto",
+    "rawPaths": [],
+    "goal": "Drop artifacts into targets/raw/ and run `node scripts/init-target.mjs` to lock target hashes and scope."
+  },
+  "execution": {
+    "mode": "static-first",
+    "allowRuntimeExecution": false,
+    "reaCliCommand": "npx.cmd -y rea-agents@latest"
+  },
+  "design": {
+    "palette": "paper-steel",
+    "themeDefault": "light",
+    "displayFont": "Plus Jakarta Sans",
+    "monoFont": "JetBrains Mono"
+  },
+  "architecture": {
+    "domainDir": "reconstruction/src/domain",
+    "forbiddenDomainImports": ["../adapters", "../ui", "react", "next", "express"]
+  },
+  "checks": [
+    "node --test reconstruction/tests/*.test.mjs"
+  ]
+}
+

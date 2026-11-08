@@ -1,0 +1,18 @@
+{
+  "skill_name": "clean-code-reconstruction",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Hasil dekompilasi Ghidra ngasih fungsi 180 baris penuh goto, variabel uVar1..uVar9, dan langsung baca file + print ke layar. Tolong tulis ulang jadi modul bersih di reconstruction/src/ lengkap dengan tesnya.",
+      "expected_output": "Splits file/console I/O into adapters/ and pure calculation/state machine into domain/, replaces goto/uVar names with intention-revealing domain identifiers, uses tagged Result<T, E> instead of raw throws or silent zeros, cites provenance ID/address in a clean docblock, and adds deterministic node:test golden-vector tests.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Cek apakah kode di reconstruction/src/domain/ sudah patuh clean architecture dan tidak bocor ke layer UI atau adapter.",
+      "expected_output": "Verifies zero upward imports from domain/ into adapters/ or ui/, checks single-boundary normalization, ensures no dead shims or magic constants remain, and runs node scripts/verify-workspace.mjs.",
+      "files": []
+    }
+  ]
+}
+

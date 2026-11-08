@@ -1,0 +1,18 @@
+{
+  "skill_name": "rea-mobile-and-runtime",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Kami punya targets/raw/fintech.apk yang pakai native library libcrypto_bridge.so lewat JNI. Tolong cari method Java native-nya dan hubungkan ke fungsi C di .so tanpa jalankan emulator.",
+      "expected_output": "Checks APK signature/manifest via inspect_apk_signature and inspect_android_package, maps DEX-to-ELF native bindings via inspect_android_jni_bindings (summary + android-jni views), extracts the .so if needed via inspect_artifact/extract_artifact, and hands exact symbol/offset candidates to native binary analysis.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Dari analisis statis bundle web tadi masih belum jelas apakah tombol Checkout memanggil endpoint v1 atau v2. Browser Chrome lokal sudah jalan di port CDP 9222—gimana cara observasinya dengan aman?",
+      "expected_output": "Uses list_browser_targets on loopback 9222, clarifies whether passive observation (observe_web_session while user clicks, passing both page and API origins in allowed_origins) or scripted capture_browser_scenario on a disposable instance is appropriate, then reconciles with static Evidence via reconcile_javascript_runtime.",
+      "files": []
+    }
+  ]
+}
+
