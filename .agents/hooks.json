@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ../scripts/guard-raw-targets.mjs",
+            "command": "node scripts/guard-raw-targets.mjs",
             "timeout": 10
           }
         ]
@@ -15,4 +15,3 @@
     ]
   }
 }
-

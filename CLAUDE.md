@@ -18,8 +18,11 @@
 - **Large REA CLI outputs**: Never print raw multi-megabyte `rea ... --json` application graphs to stdout; redirect to `evidence/bundles/<name>.json` and query compact slices via `inspect-analysis-view`.
 
 ## Non-Negotiable Conventions
-- **Master Playbook & Config**: Read [`SKILL.md`](SKILL.md), [`re.config.json`](re.config.json), and [`SPEC.md`](SPEC.md) first to see the active target profile and execution mode.
+- **Zero-Waste Skill Matching (`SKILL_SUMMARY.md` First)**: Always check [`SKILL_SUMMARY.md`](SKILL_SUMMARY.md) first to match user prompts to the exact skill(s) without reading unselected `SKILL.md` or `references/` files.
+- **Mandatory Step-by-Step Execution (`TASKS.md`)**: Never execute multi-part work all at once. Decompose every request into **Tasks, Subtasks, and Verification Gates** in [`TASKS.md`](TASKS.md), execute one Task stage at a time, and verify before advancing (see [`.claude/rules/execution-and-token-discipline.md`](.claude/rules/execution-and-token-discipline.md)).
+- **CLI-Grade Conciseness & Tool Batching**: Answer in <4 lines without preamble/postamble unless detail is requested; always use **absolute file paths**; batch independent `Read`/`Grep`/`Glob` calls in parallel; never `git commit` or `git push` unless explicitly instructed; refuse malicious/malware tasks.
+- **Master Playbook & Config**: Read [`SKILL.md`](SKILL.md), [`re.config.json`](re.config.json), and [`SPEC.md`](SPEC.md) to see the active target profile and execution mode.
 - **Immutable Raw Artifacts**: Never modify, format, rename, or overwrite files inside `targets/raw/` (enforced by `.claude/settings.json` and `scripts/guard-raw-targets.mjs`). Write extracted/decompiled working files to `targets/extracted/`.
 - **Epistemic Honesty**: Separate `observed` facts, `derived` values, `inferred` models, and `unknown` gaps in `evidence/ledger.json`. Never present static decompiler inferences as observed runtime execution.
-- **Clean Code & Anti-Slop**: Keep `reconstruction/src/domain/` pure (`domain <- application <- adapters`), use tagged `Result` errors instead of raw string throws, and follow `.claude/skills/anti-slop-ui/SKILL.md` for all UI/HTML/CSS/SVG output.
+- **Clean Code & Anti-Slop**: Keep `reconstruction/src/domain/` pure (`domain <- application <- adapters`), use tagged `Result` errors instead of raw string throws, avoid redundant code comments, and follow `.claude/skills/anti-slop-ui/SKILL.md` for all UI/HTML/CSS/SVG output.
 

@@ -20,6 +20,14 @@ import path from "node:path";
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "..");
 const CONFIG_PATH = path.join(WORKSPACE_ROOT, "re.config.json");
 const LEDGER_PATH = path.join(WORKSPACE_ROOT, "evidence", "ledger.json");
+const REQUIRED_GOVERNANCE_FILES = [
+  "SKILL_SUMMARY.md",
+  "TASKS.md",
+  ".claude/rules/execution-and-token-discipline.md",
+  ".claude/settings.json",
+  ".agents/hooks.json",
+  ".agents/skills.json",
+];
 const ANTI_SLOP_SCRIPT = path.join(
   WORKSPACE_ROOT,
   ".claude",
@@ -62,7 +70,14 @@ function walkCodeFiles(dirPath, out = []) {
   return out;
 }
 
-// 1. Validate re.config.json & evidence/ledger.json
+// 1. Validate required governance files, re.config.json & evidence/ledger.json
+for (const relFile of REQUIRED_GOVERNANCE_FILES) {
+  const absFile = path.join(WORKSPACE_ROOT, relFile);
+  if (!fs.existsSync(absFile) || fs.statSync(absFile).size === 0) {
+    failures.push(`Missing or empty governance/router file: ${relFile}`);
+  }
+}
+
 let config;
 try {
   config = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));

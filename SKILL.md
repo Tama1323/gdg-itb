@@ -34,7 +34,7 @@ deliverables:
 
 ## Modular Skill Stack (Load Only What the Target Needs)
 
-Rather than loading one giant manual into context, activate only the specific modular skill(s) matching `target_type` and the current phase:
+> **Zero-Token-Waste Rule**: Always check [`SKILL_SUMMARY.md`](SKILL_SUMMARY.md) first to match the user's prompt and load **only** the 1–2 required `SKILL.md` files for the current step. Track every stage via [`TASKS.md`](TASKS.md) (**Task -> Subtask -> Gate**) instead of executing everything at once.
 
 | Phase / Domain | Skill Location | When to Load |
 | :--- | :--- | :--- |
