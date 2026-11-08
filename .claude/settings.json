@@ -1,16 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "Bash(node scripts/*)",
-      "Bash(node .claude/skills/anti-slop-ui/scripts/*)",
-      "Bash(node --test *)"
+      "Bash(node Rea-Linkin/scripts/*)",
+      "Bash(node Rea-Linkin/.claude/skills/anti-slop-ui/scripts/*)",
+      "Bash(node --test Rea-Linkin/*)"
     ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.local)",
       "Read(./secrets/**)",
-      "Edit(./targets/raw/**)",
-      "Write(./targets/raw/**)"
+      "Edit(./Rea-Linkin/targets/raw/**)",
+      "Write(./Rea-Linkin/targets/raw/**)"
     ]
   },
   "hooks": {
@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/guard-raw-targets.mjs"
+            "command": "node Rea-Linkin/scripts/guard-raw-targets.mjs"
           }
         ]
       }
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/verify-workspace.mjs"
+            "command": "node Rea-Linkin/scripts/verify-workspace.mjs"
           }
         ]
       }
