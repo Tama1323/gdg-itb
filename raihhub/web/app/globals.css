@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* Token Paper & Steel dari Rea-Linkin/.claude/skills/anti-slop-ui/references/design-tokens.css */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --surface: #f4f6f8;
+  --surface-raised: #ffffff;
+  --ink: #20252b;
+  --muted: #5b6570;
+  --line: #dde3e8;
+  --line-strong: #bcc6cf;
+  --accent: #294f82;
+  --accent-hover: #1d3b63;
+  --accent-soft: #e8eff7;
+  --status-ok: #1f6f4a;
+  --status-warn: #9a5b13;
+  --status-err: #a62c2b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #15181e;
+    --surface: #1d2129;
+    --surface-raised: #242933;
+    --ink: #e2e7ef;
+    --muted: #9aa5b4;
+    --line: #2f3642;
+    --line-strong: #434d5e;
+    --accent: #7da6d8;
+    --accent-hover: #9bbce4;
+    --accent-soft: #1f2b3d;
+    --status-ok: #5ec28f;
+    --status-warn: #e0a658;
+    --status-err: #e57373;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--status-ok);
+  --color-warn: var(--status-warn);
+  --color-err: var(--status-err);
+  --font-sans: var(--font-jakarta), "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), Consolas, monospace;
+  --radius-outer: 10px;
+  --radius-inner: 6px;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--page);
+  color: var(--ink);
+  line-height: 1.6;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-inner);
+  background: var(--surface-raised);
+  color: var(--ink);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.95rem;
+}
+
+.field:hover {
+  border-color: var(--muted);
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

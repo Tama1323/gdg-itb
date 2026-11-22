@@ -28,3 +28,6 @@ dist/
 build/
 .DS_Store
 Thumbs.db
+
+# Multi-branch worktrees for agents
+/branches/
