@@ -2,6 +2,7 @@ import Link from "next/link";
 import ProfileForm from "@/components/ProfileForm";
 import { getProfile } from "@/lib/data";
 import { requireSession } from "@/lib/session";
+import { logout } from "@/app/actions/auth";
 
 export const metadata = { title: "Personalisasi profil" };
 
@@ -16,6 +17,13 @@ export default async function OnboardingPage() {
         Raih<span className="text-accent">Hub</span>
       </Link>
       <ProfileForm initial={initial} mode="onboarding" hasCv={Boolean(profile?.cv_path)} />
+      <form action={logout} className="ml-auto">
+        <button type="submit" className="rounded-inner px-3 py-1.5 text-sm text-muted hover:bg-surface hover:text-ink">
+          Keluar
+        </button>
+      </form>
     </div>
   );
+
+
 }
