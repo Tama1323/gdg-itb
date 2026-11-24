@@ -17,11 +17,6 @@ export default async function OnboardingPage() {
         Raih<span className="text-accent">Hub</span>
       </Link>
       <ProfileForm initial={initial} mode="onboarding" hasCv={Boolean(profile?.cv_path)} />
-      <form action={logout} className="ml-auto">
-        <button type="submit" className="rounded-inner px-3 py-1.5 text-sm text-muted hover:bg-surface hover:text-ink">
-          Keluar
-        </button>
-      </form>
     </div>
   );
 
