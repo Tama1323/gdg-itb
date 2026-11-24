@@ -47,10 +47,13 @@ function emptyProfile(initial = {}) {
   };
 }
 
-function Field({ label, hint, children }) {
+function Field({ label, hint, children, required = false }) {
   return (
     <label className="grid gap-1.5 text-sm font-medium">
-      {label}
+      <span>
+        {label}
+        {required && <span className="text-red-500 ml-1">*</span>}
+      </span>
       {children}
       {hint && <span className="text-xs font-normal text-muted">{hint}</span>}
     </label>
@@ -314,33 +317,33 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
 
       <section hidden={!visible("basic")} className={sectionClass}>
         <h2 className="text-lg font-semibold">Profil akademik</h2>
-        <Field label="Nama lengkap">
-          <input className="field" value={profile.full_name} onChange={onInput("full_name")} autoComplete="name" />
+        <Field label="Nama lengkap" required>
+          <input className="field" value={profile.full_name} onChange={onInput("full_name")} autoComplete="name" required/>
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Universitas">
-            <input className="field" value={profile.university} onChange={onInput("university")} />
+          <Field label="Universitas" required>
+            <input className="field" value={profile.university} onChange={onInput("university")} required />
           </Field>
-          <Field label="Fakultas">
-            <input className="field" value={profile.faculty} onChange={onInput("faculty")} />
+          <Field label="Fakultas" required>
+            <input className="field" value={profile.faculty} onChange={onInput("faculty")} required />
           </Field>
         </div>
-        <Field label="Program studi">
-          <input className="field" value={profile.major} onChange={onInput("major")} placeholder="mis. Teknik Informatika" />
+        <Field label="Program studi" required>
+          <input className="field" value={profile.major} onChange={onInput("major")} placeholder="mis. Teknik Informatika" required />
         </Field>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Jenjang">
-            <select className="field" value={profile.level} onChange={onInput("level")}>
+          <Field label="Jenjang" required>
+            <select className="field" value={profile.level} onChange={onInput("level")} required>
               {LEVELS.map((l) => (
                 <option key={l}>{l}</option>
               ))}
             </select>
           </Field>
-          <Field label="Semester">
-            <input className="field" type="number" min={1} max={14} value={profile.semester} onChange={onInput("semester")} />
+          <Field label="Semester" required>
+            <input className="field" type="number" min={1} max={14} value={profile.semester} onChange={onInput("semester")} required/>
           </Field>
-          <Field label="Tahun masuk">
-            <input className="field" type="number" min={1990} value={profile.entry_year} onChange={onInput("entry_year")} />
+          <Field label="Tahun masuk" required>
+            <input className="field" type="number" min={1990} value={profile.entry_year} onChange={onInput("entry_year")} required />
           </Field>
         </div>
       </section>
@@ -353,12 +356,14 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
           value={profile.interests}
           onChange={set("interests")}
           hint="Pilih beberapa. Rekomendasi tetap muncul walau dikosongkan."
+          required
         />
         <Chips
           legend="Tujuan pengembangan diri"
           options={GOAL_OPTIONS.map((g) => ({ value: g, label: g }))}
           value={profile.goals}
           onChange={set("goals")}
+          required
         />
         <Chips
           legend="Kategori peluang yang diminati"
@@ -366,6 +371,7 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
           value={profile.preferred_categories}
           onChange={set("preferred_categories")}
           hint="Hanya memengaruhi urutan; kategori lain tetap ditampilkan."
+          required
         />
       </section>
 
