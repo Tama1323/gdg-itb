@@ -304,12 +304,14 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
           value={profile.interests}
           onChange={set("interests")}
           hint="Pilih beberapa. Rekomendasi tetap muncul walau dikosongkan."
+          required
         />
         <Chips
           legend="Tujuan pengembangan diri"
           options={GOAL_OPTIONS.map((g) => ({ value: g, label: g }))}
           value={profile.goals}
           onChange={set("goals")}
+          required
         />
         <Chips
           legend="Kategori peluang yang diminati"
@@ -317,6 +319,7 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
           value={profile.preferred_categories}
           onChange={set("preferred_categories")}
           hint="Hanya memengaruhi urutan; kategori lain tetap ditampilkan."
+          required
         />
       </section>
 
@@ -352,14 +355,16 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
           options={toOptions(WORK_SYSTEM_LABELS)}
           value={profile.pref_work_systems}
           onChange={set("pref_work_systems")}
+          required
         />
         <Chips
           legend="Jenis kompensasi"
           options={toOptions(COMPENSATION_LABELS)}
           value={profile.pref_compensation}
           onChange={set("pref_compensation")}
+          required
         />
-        <Chips legend="Cakupan" options={toOptions(SCOPE_LABELS)} value={profile.pref_scope} onChange={set("pref_scope")} />
+        <Chips legend="Cakupan" options={toOptions(SCOPE_LABELS)} value={profile.pref_scope} onChange={set("pref_scope")} required />
       </section>
 
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-err">

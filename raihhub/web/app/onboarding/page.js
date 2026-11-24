@@ -18,7 +18,7 @@ export default async function OnboardingPage() {
         </Link>
         {profile?.onboarded_at && (
           <Link href="/home" className="rounded-inner px-3 py-1.5 text-sm text-muted hover:bg-surface hover:text-ink">
-            Ke Dashboard
+            Dashboard
           </Link>
         )}
       </header>
