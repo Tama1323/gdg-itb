@@ -43,7 +43,9 @@ export async function saveProfile(_prev, formData) {
     return { error: "Data profil tidak terbaca." };
   }
   const result = normalizeProfileInput(input, { allowedInterests: INTEREST_OPTIONS.map((o) => o.value) });
-  if (!result.ok) return { error: result.error.message };
+  if (!result.ok) {
+    return { error: result.error.message, fieldErrors: result.error.details?.fieldErrors || {} };
+  }
 
   const db = userClient(session.accessToken);
   const { data: existing } = await db.from("profiles").select("onboarded_at").eq("id", session.user.id).maybeSingle();

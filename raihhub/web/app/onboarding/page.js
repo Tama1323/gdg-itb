@@ -2,7 +2,6 @@ import Link from "next/link";
 import ProfileForm from "@/components/ProfileForm";
 import { getProfile } from "@/lib/data";
 import { requireSession } from "@/lib/session";
-import { logout } from "@/app/actions/auth";
 
 export const metadata = { title: "Personalisasi profil" };
 
@@ -13,12 +12,17 @@ export default async function OnboardingPage() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-2xl px-4 py-8">
-      <Link href="/" className="mb-8 block text-lg font-bold tracking-tight">
-        Raih<span className="text-accent">Hub</span>
-      </Link>
+      <header className="mb-8 flex items-center justify-between gap-4">
+        <Link href="/" className="text-lg font-bold tracking-tight">
+          Raih<span className="text-accent">Hub</span>
+        </Link>
+        {profile?.onboarded_at && (
+          <Link href="/home" className="rounded-inner px-3 py-1.5 text-sm text-muted hover:bg-surface hover:text-ink">
+            Ke Dashboard
+          </Link>
+        )}
+      </header>
       <ProfileForm initial={initial} mode="onboarding" hasCv={Boolean(profile?.cv_path)} />
     </div>
   );
-
-
 }

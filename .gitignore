@@ -5,6 +5,7 @@
 secrets/
 
 # Personal agent overrides (Claude Code / Antigravity)
+.agents/
 CLAUDE.local.md
 .claude/settings.local.json
 

@@ -1,4 +1,3 @@
-/** Validasi & normalisasi biodata (PRD §4.1.2) di satu boundary sebelum disimpan. */
 import { err, ok } from "./result.mjs";
 
 const LEVELS = ["D3", "D4", "S1", "S2", "S3"];
@@ -14,24 +13,82 @@ const list = (v) => (Array.isArray(v) ? v : []);
 const allowed = (v, options) => [...new Set(list(v).filter((x) => options.includes(x)))];
 const freeList = (v, max, len = 40) => [...new Set(list(v).map((x) => text(x, len)).filter(Boolean))].slice(0, max);
 
+const parseStrictInt = (value) => {
+  if (value === "" || value === null || value === undefined) return null;
+  const n = Number(value);
+  return Number.isInteger(n) ? n : NaN;
+};
+
+export function validateBasicProfile(input, { currentYear = new Date().getFullYear() } = {}) {
+  const src = input && typeof input === "object" ? input : {};
+  const maxEntryYear = currentYear + 1;
+
+  const fullName = text(src.full_name, 80);
+  const university = text(src.university, 120);
+  const faculty = text(src.faculty, 120);
+  const major = text(src.major, 80);
+  const level = LEVELS.includes(src.level) ? src.level : "";
+  const semester = parseStrictInt(src.semester);
+  const entryYear = parseStrictInt(src.entry_year);
+
+  const fieldErrors = {};
+  const missing = [];
+
+  if (!fullName) {
+    fieldErrors.full_name = "Nama lengkap wajib diisi.";
+    missing.push("nama lengkap");
+  }
+  if (!university) {
+    fieldErrors.university = "Universitas wajib diisi.";
+    missing.push("universitas");
+  }
+  if (!faculty) {
+    fieldErrors.faculty = "Fakultas wajib diisi.";
+    missing.push("fakultas");
+  }
+  if (!major) {
+    fieldErrors.major = "Program studi wajib diisi.";
+    missing.push("program studi");
+  }
+  if (!level) {
+    fieldErrors.level = "Pilih jenjang pendidikan.";
+    missing.push("jenjang");
+  }
+  if (semester === null || Number.isNaN(semester) || semester < 1 || semester > 14) {
+    fieldErrors.semester = "Semester harus angka 1–14.";
+    missing.push("semester (1–14)");
+  }
+  if (entryYear === null || Number.isNaN(entryYear) || entryYear < 1990 || entryYear > maxEntryYear) {
+    fieldErrors.entry_year = `Tahun masuk harus antara 1990–${maxEntryYear}.`;
+    missing.push("tahun masuk");
+  }
+
+  return {
+    valid: missing.length === 0,
+    fieldErrors,
+    missing,
+    normalized: {
+      full_name: fullName,
+      university,
+      faculty,
+      major,
+      level,
+      semester,
+      entry_year: entryYear,
+    },
+  };
+}
+
 export function normalizeProfileInput(input, { allowedInterests = [], currentYear = new Date().getFullYear() } = {}) {
   if (!input || typeof input !== "object") return err("INVALID_PROFILE", "Data profil tidak terbaca");
 
-  const fullName = text(input.full_name, 80);
-  const major = text(input.major, 80);
-  const level = LEVELS.includes(input.level) ? input.level : "";
-  const semester = Number(input.semester);
-  const entryYear = input.entry_year === "" || input.entry_year == null ? null : Number(input.entry_year);
-
-  const missing = [];
-  if (!fullName) missing.push("nama");
-  if (!major) missing.push("program studi");
-  if (!level) missing.push("jenjang");
-  if (!Number.isInteger(semester) || semester < 1 || semester > 14) missing.push("semester (1–14)");
-  if (entryYear !== null && (!Number.isInteger(entryYear) || entryYear < 1990 || entryYear > currentYear + 1)) {
-    missing.push("tahun masuk");
+  const basic = validateBasicProfile(input, { currentYear });
+  if (!basic.valid) {
+    return err("MISSING_FIELDS", `Lengkapi: ${basic.missing.join(", ")}.`, {
+      missing: basic.missing,
+      fieldErrors: basic.fieldErrors,
+    });
   }
-  if (missing.length) return err("MISSING_FIELDS", `Lengkapi: ${missing.join(", ")}.`, { missing });
 
   const skills = [];
   const seenSkills = new Set();
@@ -52,13 +109,7 @@ export function normalizeProfileInput(input, { allowedInterests = [], currentYea
     .slice(0, 20);
 
   return ok({
-    full_name: fullName,
-    university: text(input.university, 120) || null,
-    faculty: text(input.faculty, 120) || null,
-    major,
-    level,
-    semester,
-    entry_year: entryYear,
+    ...basic.normalized,
     interests: allowed(input.interests, allowedInterests),
     goals: freeList(input.goals, 8, 60),
     preferred_categories: allowed(input.preferred_categories, CATEGORIES),

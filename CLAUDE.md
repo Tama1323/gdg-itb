@@ -1,17 +1,18 @@
 # Workspace Instructions (`CLAUDE.md`)
 
-Toolkit reverse-engineering dan seluruh modul operasional berada di subfolder [`Rea-Linkin/`](Rea-Linkin/).
+Repositori ini berisi aplikasi web, layanan scraper, dan migrasi database **RaihHub** di [`raihhub/`](raihhub/).
 
 ## Commands & Checks
-- Verifikasi workspace utama:
-  `node Rea-Linkin/scripts/verify-workspace.mjs`
-- Inisialisasi target baru:
-  `node Rea-Linkin/scripts/init-target.mjs --name "<Name>" --type "<type>" --path "Rea-Linkin/targets/raw/<file>" --goal "<Goal>"`
-- Tes rekonstruksi oracle:
-  `node --test Rea-Linkin/reconstruction/tests/*.test.mjs`
-- Audit Anti-Slop UI & report:
-  `node Rea-Linkin/.claude/skills/anti-slop-ui/scripts/audit-anti-slop.mjs Rea-Linkin/reconstruction Rea-Linkin/reports`
+- Jalankan unit test domain web:
+  `cd raihhub/web && npm.cmd test`
+- Jalankan dev server web:
+  `cd raihhub/web && npm.cmd run dev`
+- Verifikasi production build web:
+  `cd raihhub/web && npm.cmd run build`
+- Jalankan layanan scraper (opsional untuk CV parsing & embedding):
+  `cd raihhub/scraper && npm.cmd start`
 
-## Konvensi & Aturan Utama
-Lihat [`Rea-Linkin/CLAUDE.md`](Rea-Linkin/CLAUDE.md), [`Rea-Linkin/SKILL_SUMMARY.md`](Rea-Linkin/SKILL_SUMMARY.md), dan [`Rea-Linkin/TASKS.md`](Rea-Linkin/TASKS.md).
-
+## Dokumen Utama
+- Spesifikasi produk: [`docs/PRD.md`](docs/PRD.md)
+- Rencana & daftar tugas aktif: [`.agents/plan/PLAN.md`](.agents/plan/PLAN.md) & [`.agents/plan/TASK.md`](.agents/plan/TASK.md)
+- Panduan teknis sistem: [`raihhub/README.md`](raihhub/README.md)

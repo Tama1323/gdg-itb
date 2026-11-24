@@ -1,22 +1,21 @@
-# GDG ITB — Rea-Linkin
+# GDG ITB — RaihHub
 
-Repositori ini memuat toolkit dan lingkungan reverse engineering **Rea-Linkin** untuk kompetisi GDG ITB.
+**RaihHub** (*Discover Opportunities That Match Your Potential*) adalah platform pencarian peluang mahasiswa Indonesia berbasis website yang dipersonalisasi untuk beasiswa, magang, dan kompetisi.
 
 ## Struktur Repositori
 
-- **[`Rea-Linkin/`](Rea-Linkin/)**: Modul utama reverse-engineering, triage biner/web/mobile, rekonstruksi clean-architecture, dan pelaporan Anti-Slop.
-  - [`Rea-Linkin/SKILL.md`](Rea-Linkin/SKILL.md): Master orchestrator playbook yang dapat disesuaikan per tantangan.
-  - [`Rea-Linkin/SKILL_SUMMARY.md`](Rea-Linkin/SKILL_SUMMARY.md): Router ringkasan skill cepat (hemat token).
-  - [`Rea-Linkin/TASKS.md`](Rea-Linkin/TASKS.md): Tracker eksekusi bertahap (Task -> Subtask -> Gate).
-  - [`Rea-Linkin/.claude/skills/`](Rea-Linkin/.claude/skills/): 6 skill modular (`rea-triage-and-evidence`, `rea-native-binaries`, `rea-web-js-electron`, `rea-mobile-and-runtime`, `clean-code-reconstruction`, `anti-slop-ui`).
-  - [`Rea-Linkin/targets/raw/`](Rea-Linkin/targets/raw/): Tempat meletakkan artefak target mentah.
-  - [`Rea-Linkin/reconstruction/`](Rea-Linkin/reconstruction/): Kode rekonstruksi bersih dan pengujian golden oracle.
-  - [`Rea-Linkin/reports/`](Rea-Linkin/reports/): Laporan dossier teknis Anti-Slop.
+- **[`raihhub/web/`](raihhub/web/)**: Aplikasi web Next.js 16 + Tailwind CSS 4 (Auth, Onboarding, Home, Explore Two-Pane, Detail, Saved, Profile).
+- **[`raihhub/scraper/`](raihhub/scraper/)**: Layanan Express untuk crawling sumber peluang, ekstraksi terstruktur Gemini, embedding `pgvector`, serta parsing CV.
+- **[`raihhub/supabase/`](raihhub/supabase/)**: Skema dan migrasi SQL (`001_init.sql` s/d `004_raihhub_profile_and_matching.sql`).
+- **[`docs/PRD.md`](docs/PRD.md)**: Product Requirements Document RaihHub v1.0.
+- **[`.agents/plan/`](.agents/plan/)**: Rencana audit, arsitektur, dan pelacakan tugas aktif.
 
 ## Verifikasi Cepat
 
-Untuk memvalidasi integritas workspace kapan saja:
 ```powershell
-node Rea-Linkin/scripts/verify-workspace.mjs
+cd raihhub/web
+npm.cmd test
+npm.cmd run build
 ```
 
+Lihat panduan instalasi dan konfigurasi environment lengkap di [`raihhub/README.md`](raihhub/README.md).
