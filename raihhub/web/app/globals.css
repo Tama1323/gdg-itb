@@ -1,40 +1,46 @@
 @import "tailwindcss";
 
-/* Token Paper & Steel dari Rea-Linkin/.claude/skills/anti-slop-ui/references/design-tokens.css */
 :root {
   color-scheme: light;
   --page: #ffffff;
-  --surface: #f4f6f8;
+  --surface: #f7f8fa;
   --surface-raised: #ffffff;
-  --ink: #20252b;
-  --muted: #5b6570;
-  --line: #dde3e8;
-  --line-strong: #bcc6cf;
-  --accent: #294f82;
-  --accent-hover: #1d3b63;
-  --accent-soft: #e8eff7;
+  --ink: #171b24;
+  --muted: #535d6d;
+  --line: #e3e7ed;
+  --line-strong: #bcc4d0;
+  --accent: #254da7;
+  --accent-hover: #17377f;
+  --accent-soft: #f0f4ff;
   --status-ok: #1f6f4a;
   --status-warn: #9a5b13;
   --status-err: #a62c2b;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #15181e;
-    --surface: #1d2129;
-    --surface-raised: #242933;
-    --ink: #e2e7ef;
-    --muted: #9aa5b4;
-    --line: #2f3642;
-    --line-strong: #434d5e;
-    --accent: #7da6d8;
-    --accent-hover: #9bbce4;
-    --accent-soft: #1f2b3d;
-    --status-ok: #5ec28f;
-    --status-warn: #e0a658;
-    --status-err: #e57373;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #11151c;
+  --surface: #1a212c;
+  --surface-raised: #161d27;
+  --ink: #edf1f7;
+  --muted: #aab6c8;
+  --line: #303b4b;
+  --line-strong: #5e6b80;
+  --accent: #9ab8ff;
+  --accent-hover: #b7ccff;
+  --accent-soft: #1d2a44;
+  --status-ok: #7bd8a8;
+  --status-warn: #f1bd7a;
+  --status-err: #ffa6a6;
+}
+
+.theme-action-light,
+[data-theme="dark"] .theme-action-dark {
+  display: none;
+}
+
+[data-theme="dark"] .theme-action-light {
+  display: block;
 }
 
 @theme inline {

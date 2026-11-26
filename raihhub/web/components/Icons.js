@@ -10,6 +10,19 @@ const base = {
   "aria-hidden": true,
 };
 
+export const MoonIcon = (p) => (
+  <svg {...base} {...p}>
+    <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z" />
+  </svg>
+);
+
+export const SunIcon = (p) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19" />
+  </svg>
+);
+
 export const HomeIcon = (p) => (
   <svg {...base} {...p}>
     <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />

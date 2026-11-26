@@ -20,7 +20,7 @@ export function DeadlineText({ opp, today }) {
 export function ScoreChip({ match }) {
   if (match?.scorePercent == null) return null;
   return (
-    <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-accent-soft px-2.5 text-xs font-semibold text-accent">
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
       <span className="tabular">{Math.round(match.scorePercent)}%</span>
       {match.category}
     </span>
@@ -37,7 +37,7 @@ export default function OpportunityCard({ opp, today, href, showScore = true, ac
     >
       <div className="min-w-0 flex-1">
         <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-          <span className="font-semibold uppercase tracking-wide text-accent">{CATEGORY_LABELS[opp.category]}</span>
+          <span className="font-semibold text-ink">{CATEGORY_LABELS[opp.category]}</span>
           <StatusBadge status={opp.deadlineStatus} />
           {showScore && <ScoreChip match={opp.match} />}
         </div>

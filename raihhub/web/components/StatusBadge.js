@@ -1,16 +1,17 @@
 import { STATUS_LABELS } from "@/lib/constants.mjs";
 
 const TONE = {
-  active: "border-ok/40 text-ok",
-  closing_soon: "border-warn/50 text-warn",
-  expired: "border-err/40 text-err",
+  active: "text-ok",
+  closing_soon: "text-warn",
+  expired: "text-err",
 };
 
 export default function StatusBadge({ status }) {
   return (
     <span
-      className={`inline-flex h-6 items-center rounded-full border px-2.5 text-xs font-semibold ${TONE[status] || TONE.active}`}
+      className={`inline-flex items-center gap-1.5 text-xs font-medium ${TONE[status] || TONE.active}`}
     >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {STATUS_LABELS[status] || STATUS_LABELS.active}
     </span>
   );
