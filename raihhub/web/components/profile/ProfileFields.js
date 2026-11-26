@@ -23,14 +23,18 @@ export function Field({ label, hint, error, children, required = false }) {
   );
 }
 
-export function Chips({ legend, options, value, onChange, hint, required = false }) {
+export function Chips({ legend, options, value, onChange, hint, error, required = false }) {
   const toggle = (v) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
 
   return (
     <fieldset className="grid gap-2">
       <legend className="mb-1 text-sm font-medium">
         {legend}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && (
+          <span aria-hidden="true" className="ml-1 text-err">
+            *
+          </span>
+        )}
       </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => {
@@ -50,7 +54,11 @@ export function Chips({ legend, options, value, onChange, hint, required = false
           );
         })}
       </div>
-      {hint && <p className="text-xs text-muted">{hint}</p>}
+      {error ? (
+        <p className="text-xs text-err">{error}</p>
+      ) : (
+        hint && <p className="text-xs text-muted">{hint}</p>
+      )}
     </fieldset>
   );
 }

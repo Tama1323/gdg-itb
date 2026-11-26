@@ -1,12 +1,14 @@
 "use client";
 
+import { useActionState, useOptimistic } from "react";
 import { useFormStatus } from "react-dom";
 import { toggleSave } from "@/app/actions/bookmarks";
 import { BookmarkIcon } from "./Icons";
 
-function Inner({ saved, compact }) {
+function Inner({ saved, removing, compact }) {
   const { pending } = useFormStatus();
-  const label = pending ? "Menyimpan…" : saved ? "Tersimpan" : "Simpan";
+  const label = pending ? (removing ? "Menghapus…" : "Menyimpan…") : saved ? "Tersimpan" : "Simpan";
+
   return (
     <button
       type="submit"
@@ -26,11 +28,28 @@ function Inner({ saved, compact }) {
 }
 
 export default function SaveButton({ opportunityId, saved, compact = false }) {
+  const [optimisticSaved, setOptimisticSaved] = useOptimistic(saved, (_current, nextSaved) => nextSaved);
+  const [state, formAction] = useActionState(
+    async (_prev, formData) => {
+      const nextSaved = formData.get("saved") !== "1";
+      setOptimisticSaved(nextSaved);
+      return toggleSave(formData);
+    },
+    { ok: true, error: "" },
+  );
+
   return (
-    <form action={toggleSave}>
-      <input type="hidden" name="opportunityId" value={opportunityId} />
-      <input type="hidden" name="saved" value={saved ? "1" : "0"} />
-      <Inner saved={saved} compact={compact} />
-    </form>
+    <div className="inline-flex flex-col items-start gap-1">
+      <form action={formAction}>
+        <input type="hidden" name="opportunityId" value={opportunityId} />
+        <input type="hidden" name="saved" value={optimisticSaved ? "1" : "0"} />
+        <Inner saved={optimisticSaved} removing={saved} compact={compact} />
+      </form>
+      {state?.error && (
+        <span role="alert" className={compact ? "sr-only" : "text-xs text-err"}>
+          {state.error}
+        </span>
+      )}
+    </div>
   );
 }

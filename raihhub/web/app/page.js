@@ -47,12 +47,12 @@ export default async function LandingPage() {
       <main className="mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:pt-20">
         <section>
           <p className="mb-3 text-sm font-semibold text-accent">Discover Opportunities That Match Your Potential</p>
-          <h1 className="mb-5 max-w-xl text-4xl font-semibold md:text-5xl">
-            Beasiswa yang cocok dengan prodi dan semester kamu, sebelum pendaftarannya tutup.
+          <h1 className="mb-5 max-w-xl text-3xl font-semibold sm:text-4xl md:text-5xl">
+            Beasiswa, magang, dan kompetisi sesuai profilmu.
           </h1>
-          <p className="mb-8 max-w-[55ch] text-lg text-muted">
-            Info beasiswa, magang, dan kompetisi biasanya tersebar di media sosial dan sulit disaring. RaihHub
-            mengumpulkannya dari situs penyelenggara dan agregator, lalu mengurutkannya sesuai profil kamu.
+          <p className="mb-8 max-w-[52ch] text-lg text-muted">
+            RaihHub mengumpulkan peluang resmi mahasiswa dalam satu tempat, lalu mengurutkannya otomatis sesuai prodi,
+            semester, minat, dan keahlianmu.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link

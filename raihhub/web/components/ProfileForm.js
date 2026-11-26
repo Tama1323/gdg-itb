@@ -11,7 +11,7 @@ import {
   SCOPE_LABELS,
   WORK_SYSTEM_LABELS,
 } from "@/lib/constants.mjs";
-import { validateBasicProfile } from "@/lib/domain/profile.mjs";
+import { validateBasicProfile, validateInterestsProfile, validatePreferencesProfile } from "@/lib/domain/profile.mjs";
 import SubmitButton from "./SubmitButton";
 import { Chips, Field, toOptions } from "./profile/ProfileFields";
 import SkillsEditor from "./profile/SkillsEditor";
@@ -27,6 +27,9 @@ const STEPS = [
 ];
 
 const BASIC_STEP_INDEX = STEPS.findIndex((s) => s.key === "basic");
+const INTERESTS_STEP_INDEX = STEPS.findIndex((s) => s.key === "interests");
+const PREFERENCES_STEP_INDEX = STEPS.findIndex((s) => s.key === "preferences");
+const ALLOWED_INTERESTS = INTEREST_OPTIONS.map((o) => o.value);
 const MAX_ENTRY_YEAR = new Date().getFullYear() + 1;
 
 function emptyProfile(initial = {}) {
@@ -133,9 +136,23 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
     return true;
   };
 
+  const validateAndShowInterests = () => {
+    const check = validateInterestsProfile(effectiveProfile, { allowedInterests: ALLOWED_INTERESTS });
+    if (!check.valid) {
+      setFieldErrors(check.fieldErrors);
+      setStepError(`Lengkapi: ${check.missing.join(", ")}.`);
+      if (!isEdit && step !== INTERESTS_STEP_INDEX) setStep(INTERESTS_STEP_INDEX);
+      return false;
+    }
+    setFieldErrors({});
+    setStepError("");
+    return true;
+  };
+
   const goToStep = (targetIndex) => {
     if (targetIndex === step) return;
     if (targetIndex > BASIC_STEP_INDEX && !validateAndShowBasic()) return;
+    if (targetIndex > INTERESTS_STEP_INDEX && !validateAndShowInterests()) return;
     commitDrafts();
     setStepError("");
     setStep(targetIndex);
@@ -143,14 +160,32 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
 
   const next = () => {
     if (STEPS[step]?.key === "basic" && !validateAndShowBasic()) return;
+    if (STEPS[step]?.key === "interests" && !validateAndShowInterests()) return;
     commitDrafts();
     setStepError("");
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
 
   const handleSubmit = (e) => {
-    if (!validateAndShowBasic()) {
+    const basicCheck = validateBasicProfile(effectiveProfile);
+    const interestsCheck = validateInterestsProfile(effectiveProfile, { allowedInterests: ALLOWED_INTERESTS });
+    const preferencesCheck = validatePreferencesProfile(effectiveProfile);
+    if (!basicCheck.valid || !interestsCheck.valid || !preferencesCheck.valid) {
       e.preventDefault();
+      const combinedErrors = {
+        ...basicCheck.fieldErrors,
+        ...interestsCheck.fieldErrors,
+        ...preferencesCheck.fieldErrors,
+      };
+      const combinedMissing = [...basicCheck.missing, ...interestsCheck.missing, ...preferencesCheck.missing];
+      setFieldErrors(combinedErrors);
+      setStepError(`Lengkapi: ${combinedMissing.join(", ")}.`);
+      if (!isEdit) {
+        if (!basicCheck.valid) setStep(BASIC_STEP_INDEX);
+        else if (!interestsCheck.valid) setStep(INTERESTS_STEP_INDEX);
+        else setStep(PREFERENCES_STEP_INDEX);
+      }
+      if (!basicCheck.valid) focusFirstError(basicCheck.fieldErrors);
       return;
     }
     commitDrafts();
@@ -303,7 +338,8 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
           options={INTEREST_OPTIONS}
           value={profile.interests}
           onChange={set("interests")}
-          hint="Pilih beberapa. Rekomendasi tetap muncul walau dikosongkan."
+          hint="Pilih minimal satu bidang yang paling kamu minati."
+          error={activeFieldErrors.interests}
           required
         />
         <Chips
@@ -311,6 +347,7 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
           options={GOAL_OPTIONS.map((g) => ({ value: g, label: g }))}
           value={profile.goals}
           onChange={set("goals")}
+          error={activeFieldErrors.goals}
           required
         />
         <Chips
@@ -319,6 +356,7 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
           value={profile.preferred_categories}
           onChange={set("preferred_categories")}
           hint="Hanya memengaruhi urutan; kategori lain tetap ditampilkan."
+          error={activeFieldErrors.preferred_categories}
           required
         />
       </section>
@@ -355,6 +393,7 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
           options={toOptions(WORK_SYSTEM_LABELS)}
           value={profile.pref_work_systems}
           onChange={set("pref_work_systems")}
+          error={activeFieldErrors.pref_work_systems}
           required
         />
         <Chips
@@ -362,9 +401,17 @@ export default function ProfileForm({ initial, mode = "onboarding", hasCv = fals
           options={toOptions(COMPENSATION_LABELS)}
           value={profile.pref_compensation}
           onChange={set("pref_compensation")}
+          error={activeFieldErrors.pref_compensation}
           required
         />
-        <Chips legend="Cakupan" options={toOptions(SCOPE_LABELS)} value={profile.pref_scope} onChange={set("pref_scope")} required />
+        <Chips
+          legend="Cakupan"
+          options={toOptions(SCOPE_LABELS)}
+          value={profile.pref_scope}
+          onChange={set("pref_scope")}
+          error={activeFieldErrors.pref_scope}
+          required
+        />
       </section>
 
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-err">

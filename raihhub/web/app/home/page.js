@@ -44,7 +44,7 @@ export default async function HomePage({ searchParams }) {
   return (
     <AppShell active="home">
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold">Halo, {profile.full_name.split(" ")[0]}</h1>
+        <h1 className="text-2xl font-semibold">Halo, {(profile.full_name || "Mahasiswa").trim().split(/\s+/)[0]}</h1>
         <p className="text-muted">
           {profile.major} · semester {profile.semester} · {items.length} peluang aktif
         </p>

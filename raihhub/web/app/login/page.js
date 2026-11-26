@@ -7,8 +7,11 @@ export const metadata = { title: "Masuk" };
 
 export default async function LoginPage({ searchParams }) {
   const { next } = await searchParams;
+  const target = safeNext(next);
   const session = await getSession();
-  if (session?.user) redirect(safeNext(next));
+  if (session?.user) redirect(target);
+  if (session?.needsRefresh) redirect(`/auth/refresh?next=${encodeURIComponent(target)}`);
+
   return (
     <AuthLayout title="Masuk" subtitle="Lanjutkan ke rekomendasi peluang kamu.">
       <AuthForm mode="login" next={typeof next === "string" ? next : ""} />

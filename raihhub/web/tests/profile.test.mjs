@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeProfileInput, validateBasicProfile } from "../lib/domain/profile.mjs";
+import {
+  normalizeProfileInput,
+  validateBasicProfile,
+  validateInterestsProfile,
+  validatePreferencesProfile,
+} from "../lib/domain/profile.mjs";
 
 const VALID_ACADEMIC = {
   full_name: "Ahnap Ramadhan",
@@ -10,6 +15,18 @@ const VALID_ACADEMIC = {
   level: "S1",
   semester: "4",
   entry_year: "2024",
+};
+
+const VALID_INTERESTS = {
+  interests: ["it"],
+  goals: ["Pengalaman kerja"],
+  preferred_categories: ["magang"],
+};
+
+const VALID_PREFERENCES = {
+  pref_work_systems: ["remote"],
+  pref_compensation: ["berbayar"],
+  pref_scope: ["nasional"],
 };
 
 test("validateBasicProfile mewajibkan seluruh 7 field profil akademik (Opsi 2)", () => {
@@ -35,6 +52,28 @@ test("validateBasicProfile mewajibkan seluruh 7 field profil akademik (Opsi 2)",
   assert.ok(missingSome.fieldErrors.entry_year);
 });
 
+test("validateInterestsProfile mewajibkan bidang diminati, tujuan, dan kategori peluang", () => {
+  const empty = validateInterestsProfile({}, { allowedInterests: ["it", "data_ai"] });
+  assert.equal(empty.valid, false);
+  assert.deepEqual(Object.keys(empty.fieldErrors).sort(), ["goals", "interests", "preferred_categories"]);
+
+  const okCheck = validateInterestsProfile(VALID_INTERESTS, { allowedInterests: ["it", "data_ai"] });
+  assert.equal(okCheck.valid, true);
+});
+
+test("validatePreferencesProfile mewajibkan sistem pelaksanaan, jenis kompensasi, dan cakupan", () => {
+  const empty = validatePreferencesProfile({});
+  assert.equal(empty.valid, false);
+  assert.deepEqual(Object.keys(empty.fieldErrors).sort(), [
+    "pref_compensation",
+    "pref_scope",
+    "pref_work_systems",
+  ]);
+
+  const okCheck = validatePreferencesProfile(VALID_PREFERENCES);
+  assert.equal(okCheck.valid, true);
+});
+
 test("validateBasicProfile menolak semester dan tahun masuk di luar rentang valid", () => {
   const badRange = validateBasicProfile(
     { ...VALID_ACADEMIC, semester: "15", entry_year: "2030" },
@@ -53,18 +92,23 @@ test("validateBasicProfile menolak semester dan tahun masuk di luar rentang vali
   assert.ok(nonInteger.fieldErrors.entry_year);
 });
 
-test("normalizeProfileInput menerima profil akademik lengkap dengan field opsional kosong", () => {
-  const res = normalizeProfileInput(VALID_ACADEMIC, {
-    allowedInterests: ["it", "data_ai"],
-    currentYear: 2026,
-  });
+test("normalizeProfileInput menerima profil akademik, minat, & preferensi lengkap dengan field opsional kosong", () => {
+  const res = normalizeProfileInput(
+    { ...VALID_ACADEMIC, ...VALID_INTERESTS, ...VALID_PREFERENCES },
+    {
+      allowedInterests: ["it", "data_ai"],
+      currentYear: 2026,
+    },
+  );
   assert.equal(res.ok, true);
   assert.equal(res.value.full_name, "Ahnap Ramadhan");
   assert.equal(res.value.university, "Institut Teknologi Bandung");
   assert.equal(res.value.faculty, "STEI");
   assert.equal(res.value.semester, 4);
   assert.equal(res.value.entry_year, 2024);
-  assert.deepEqual(res.value.interests, []);
+  assert.deepEqual(res.value.interests, ["it"]);
+  assert.deepEqual(res.value.goals, ["Pengalaman kerja"]);
+  assert.deepEqual(res.value.preferred_categories, ["magang"]);
   assert.deepEqual(res.value.skills, []);
   assert.deepEqual(res.value.experiences, []);
 });
@@ -73,6 +117,8 @@ test("normalizeProfileInput melakukan deduplikasi skill, filter interest, dan me
   const okRes = normalizeProfileInput(
     {
       ...VALID_ACADEMIC,
+      ...VALID_INTERESTS,
+      ...VALID_PREFERENCES,
       interests: ["it", "invalid_slug", "it"],
       skills: [
         { name: "  Python ", level: "mahir" },
@@ -96,4 +142,5 @@ test("normalizeProfileInput melakukan deduplikasi skill, filter interest, dan me
   assert.equal(errRes.ok, false);
   assert.equal(errRes.error.code, "MISSING_FIELDS");
   assert.ok(errRes.error.details.fieldErrors.university);
+  assert.ok(errRes.error.details.fieldErrors.interests);
 });

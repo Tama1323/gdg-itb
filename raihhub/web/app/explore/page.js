@@ -1,15 +1,10 @@
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
+import ExploreFilters from "@/components/ExploreFilters";
 import OpportunityCard from "@/components/OpportunityCard";
 import OpportunityDetail from "@/components/OpportunityDetail";
-import { ArrowLeftIcon, SearchIcon } from "@/components/Icons";
-import { getScoredOpportunities, requireProfile } from "@/lib/data";
-import {
-  CATEGORY_LABELS,
-  COMPENSATION_LABELS,
-  DOMAIN_LABELS,
-  WORK_SYSTEM_LABELS,
-} from "@/lib/constants.mjs";
+import { ArrowLeftIcon } from "@/components/Icons";
+import { getScoredOpportunities, logView, requireProfile } from "@/lib/data";
 import {
   filterOpportunities,
   paginate,
@@ -20,37 +15,30 @@ import {
 
 export const metadata = { title: "Explore" };
 
-const SORT_LABELS = { relevance: "Relevansi", deadline: "Tenggat terdekat", newest: "Terbaru" };
-const DEADLINE_LABELS = { "7": "≤ 7 hari", "30": "≤ 30 hari", "90": "≤ 90 hari" };
-
-function Select({ name, label, value, options, anyLabel = "Semua" }) {
-  return (
-    <label className="grid gap-1 text-xs font-medium text-muted">
-      {label}
-      <select name={name} defaultValue={value} className="field h-9 py-1 text-sm">
-        {anyLabel !== null && <option value="">{anyLabel}</option>}
-        {Object.entries(options).map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+function withOpportunityId(query, id) {
+  if (!id) return `/explore${query}`;
+  return `/explore${query}${query ? "&" : "?"}opportunityId=${encodeURIComponent(id)}`;
 }
 
 export default async function ExplorePage({ searchParams }) {
   const params = await searchParams;
   const state = parseExploreState(params);
+  const currentQuery = toExploreQuery(state);
   const selectedId = typeof params.opportunityId === "string" ? params.opportunityId : null;
-  const { session, profile } = await requireProfile(`/explore${toExploreQuery(state)}`);
+  const { session, profile } = await requireProfile(`/explore${currentQuery}`);
   const { items, today } = await getScoredOpportunities(session.accessToken, profile);
 
   const filtered = sortOpportunities(filterOpportunities(items, state, today), state.sort);
   const { items: visible, total, hasMore } = paginate(filtered, state.page);
   const selected = selectedId ? items.find((o) => o.id === selectedId) : null;
+  const selectedOutsideFilter = Boolean(selected && !filtered.some((o) => o.id === selected.id));
+
+  if (selected) {
+    await logView(session.accessToken, session.user.id, selected.id);
+  }
+
   const showScore = state.mode === "for-you";
-  const hrefFor = (o) => `/explore${toExploreQuery(state)}${toExploreQuery(state) ? "&" : "?"}opportunityId=${o.id}`;
+  const nextPageQuery = toExploreQuery(state, { page: state.page + 1 });
 
   return (
     <AppShell active="explore">
@@ -71,6 +59,7 @@ export default async function ExplorePage({ searchParams }) {
             <Link
               key={mode}
               href={`/explore${toExploreQuery(state, { mode, page: 1 })}`}
+              scroll={false}
               aria-current={state.mode === mode ? "page" : undefined}
               className={`rounded-inner px-3 py-1.5 ${
                 state.mode === mode ? "bg-accent font-semibold text-page" : "text-muted hover:text-ink"
@@ -82,51 +71,7 @@ export default async function ExplorePage({ searchParams }) {
         </nav>
       </div>
 
-      <form method="get" action="/explore" className="mb-4 grid gap-3 border-y border-line py-4">
-        {state.mode === "all" && <input type="hidden" name="mode" value="all" />}
-        <label className="relative block">
-          <span className="sr-only">Cari peluang</span>
-          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            name="q"
-            defaultValue={state.q}
-            placeholder="Cari nama peluang, penyelenggara, bidang, atau keahlian"
-            className="field pl-10"
-          />
-        </label>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-          <Select name="category" label="Kategori" value={state.category} options={CATEGORY_LABELS} />
-          <Select
-            name="domain"
-            label="Bidang"
-            value={state.domain}
-            options={Object.fromEntries(Object.entries(DOMAIN_LABELS).filter(([k]) => k !== "umum"))}
-          />
-          <label className="grid gap-1 text-xs font-medium text-muted">
-            Semester
-            <input name="semester" type="number" min={1} max={14} defaultValue={state.semester ?? ""} className="field h-9 py-1 text-sm" />
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-muted">
-            Lokasi
-            <input name="location" defaultValue={state.location} className="field h-9 py-1 text-sm" />
-          </label>
-          <Select name="workSystem" label="Pelaksanaan" value={state.workSystem} options={WORK_SYSTEM_LABELS} />
-          <Select name="compensation" label="Kompensasi" value={state.compensation} options={COMPENSATION_LABELS} />
-          <Select name="deadline" label="Tenggat" value={state.deadline} options={DEADLINE_LABELS} />
-          <Select name="sort" label="Urutkan" value={state.sort} options={SORT_LABELS} anyLabel={null} />
-        </div>
-        <div className="flex items-center gap-3">
-          <button type="submit" className="h-9 rounded-inner bg-accent px-4 text-sm font-semibold text-page hover:bg-accent-hover">
-            Terapkan
-          </button>
-          <Link href={`/explore${toExploreQuery(parseExploreState({ mode: state.mode }))}`} className="text-sm text-muted hover:text-ink">
-            Reset filter
-          </Link>
-          <span className="ml-auto text-sm text-muted">
-            <span className="tabular">{total}</span> peluang
-          </span>
-        </div>
-      </form>
+      <ExploreFilters key={currentQuery} state={state} total={total} />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <section aria-label="Daftar peluang" className={selected ? "hidden lg:block" : ""}>
@@ -144,14 +89,15 @@ export default async function ExplorePage({ searchParams }) {
                   key={o.id}
                   opp={o}
                   today={today}
-                  href={hrefFor(o)}
+                  href={withOpportunityId(currentQuery, o.id)}
                   showScore={showScore}
                   active={o.id === selected?.id}
+                  scroll={false}
                 />
               ))}
               {hasMore && (
                 <Link
-                  href={`/explore${toExploreQuery(state, { page: state.page + 1 })}`}
+                  href={withOpportunityId(nextPageQuery, selected?.id)}
                   scroll={false}
                   className="mt-4 flex h-10 items-center justify-center rounded-inner border border-line-strong text-sm font-medium hover:border-accent hover:text-accent"
                 >
@@ -167,11 +113,17 @@ export default async function ExplorePage({ searchParams }) {
             {selected ? (
               <>
                 <Link
-                  href={`/explore${toExploreQuery(state)}`}
+                  href={`/explore${currentQuery}`}
+                  scroll={false}
                   className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink lg:hidden"
                 >
                   <ArrowLeftIcon width={16} height={16} /> Kembali ke daftar
                 </Link>
+                {selectedOutsideFilter && (
+                  <p className="mb-3 rounded-inner border border-warn/40 bg-surface px-3 py-2 text-xs text-warn">
+                    Peluang ini berada di luar filter yang sedang aktif.
+                  </p>
+                )}
                 <OpportunityDetail opp={selected} today={today} />
                 <Link href={`/opportunities/${selected.id}`} className="mt-4 inline-block text-sm text-accent hover:text-accent-hover">
                   Buka di halaman sendiri

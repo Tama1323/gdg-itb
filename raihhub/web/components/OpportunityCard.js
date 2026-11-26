@@ -27,7 +27,7 @@ export function ScoreChip({ match }) {
   );
 }
 
-export default function OpportunityCard({ opp, today, href, showScore = true, active = false }) {
+export default function OpportunityCard({ opp, today, href, showScore = true, active = false, scroll = true }) {
   return (
     <article
       className={`group relative flex gap-3 border-b border-line px-1 py-4 transition-colors last:border-b-0 hover:bg-surface ${
@@ -42,7 +42,11 @@ export default function OpportunityCard({ opp, today, href, showScore = true, ac
           {showScore && <ScoreChip match={opp.match} />}
         </div>
         <h3 className="text-base font-semibold text-ink">
-          <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none group-focus-within:underline">
+          <Link
+            href={href}
+            scroll={scroll}
+            className="after:absolute after:inset-0 focus-visible:outline-none group-focus-within:underline"
+          >
             {opp.title}
           </Link>
         </h3>

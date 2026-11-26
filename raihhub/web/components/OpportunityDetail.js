@@ -6,6 +6,7 @@ import {
   SCOPE_LABELS,
   WORK_SYSTEM_LABELS,
 } from "@/lib/constants.mjs";
+import { safeHostLabel, safeHttpUrl } from "@/lib/domain/url.mjs";
 import StatusBadge, { formatDate } from "./StatusBadge";
 import SaveButton from "./SaveButton";
 import { DeadlineText } from "./OpportunityCard";
@@ -26,6 +27,12 @@ function semesterText(opp) {
   if (min) return `Minimal semester ${min}`;
   if (max) return `Maksimal semester ${max}`;
   return null;
+}
+
+function boostSourceLabel(preferenceBoost, activityBoost) {
+  if (preferenceBoost > 0 && activityBoost > 0) return "preferensi dan peluang yang kamu simpan";
+  if (preferenceBoost > 0) return "preferensi kamu";
+  return "peluang yang kamu simpan";
 }
 
 function Relevance({ match }) {
@@ -54,8 +61,7 @@ function Relevance({ match }) {
       </dl>
       {(match.activityBoost > 0 || match.preferenceBoost > 0) && (
         <p className="mt-2 text-xs text-muted">
-          Termasuk penyesuaian kecil dari preferensi
-          {match.activityBoost > 0 ? " dan peluang yang kamu simpan" : ""} (
+          Termasuk penyesuaian kecil dari {boostSourceLabel(match.preferenceBoost, match.activityBoost)} (
           <span className="tabular">+{(match.activityBoost + match.preferenceBoost).toFixed(1)}</span> poin).
         </p>
       )}
@@ -68,6 +74,11 @@ function Relevance({ match }) {
 }
 
 export default function OpportunityDetail({ opp, today }) {
+  const registrationUrl = safeHttpUrl(opp.registration_url);
+  const openUrl = safeHttpUrl(opp.openUrl);
+  const sourceUrl = safeHttpUrl(opp.source_url);
+  const updatedLabel = formatDate(opp.updated_at);
+
   const meta = [
     opp.location && { Icon: PinIcon, text: opp.location },
     opp.work_system && { text: WORK_SYSTEM_LABELS[opp.work_system] },
@@ -101,9 +112,9 @@ export default function OpportunityDetail({ opp, today }) {
       )}
 
       <div className="mb-4 flex flex-wrap gap-2">
-        {opp.registration_url && (
+        {registrationUrl && (
           <a
-            href={opp.registration_url}
+            href={registrationUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-9 items-center gap-1.5 rounded-inner bg-accent px-4 text-sm font-semibold text-page hover:bg-accent-hover"
@@ -111,9 +122,9 @@ export default function OpportunityDetail({ opp, today }) {
             Daftar di situs resmi <ExternalIcon width={15} height={15} />
           </a>
         )}
-        {opp.openUrl && opp.openUrl !== opp.registration_url && (
+        {openUrl && openUrl !== registrationUrl && (
           <a
-            href={opp.openUrl}
+            href={openUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-9 items-center gap-1.5 rounded-inner border border-line-strong px-4 text-sm font-medium hover:border-accent hover:text-accent"
@@ -177,14 +188,14 @@ export default function OpportunityDetail({ opp, today }) {
 
       <p className="border-t border-line pt-3 text-xs text-muted">
         Dikumpulkan otomatis dari{" "}
-        {opp.source_url ? (
-          <a href={opp.source_url} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
-            {new URL(opp.source_url).host}
+        {sourceUrl ? (
+          <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
+            {safeHostLabel(sourceUrl)}
           </a>
         ) : (
           "sumber publik"
         )}
-        ; terakhir diperbarui {formatDate(opp.updated_at)}. Selalu cek ulang di situs resmi penyelenggara.
+        {updatedLabel ? `; terakhir diperbarui ${updatedLabel}` : ""}. Selalu cek ulang di situs resmi penyelenggara.
       </p>
     </article>
   );

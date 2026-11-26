@@ -79,14 +79,89 @@ export function validateBasicProfile(input, { currentYear = new Date().getFullYe
   };
 }
 
+export function validateInterestsProfile(input, { allowedInterests } = {}) {
+  const src = input && typeof input === "object" ? input : {};
+  const interests = allowedInterests
+    ? allowed(src.interests, allowedInterests)
+    : freeList(src.interests, 20, 40);
+  const goals = freeList(src.goals, 8, 60);
+  const preferredCategories = allowed(src.preferred_categories, CATEGORIES);
+
+  const fieldErrors = {};
+  const missing = [];
+
+  if (interests.length === 0) {
+    fieldErrors.interests = "Pilih minimal satu bidang yang diminati.";
+    missing.push("bidang yang diminati");
+  }
+  if (goals.length === 0) {
+    fieldErrors.goals = "Pilih minimal satu tujuan pengembangan diri.";
+    missing.push("tujuan pengembangan diri");
+  }
+  if (preferredCategories.length === 0) {
+    fieldErrors.preferred_categories = "Pilih minimal satu kategori peluang.";
+    missing.push("kategori peluang");
+  }
+
+  return {
+    valid: missing.length === 0,
+    fieldErrors,
+    missing,
+    normalized: {
+      interests,
+      goals,
+      preferred_categories: preferredCategories,
+    },
+  };
+}
+
+export function validatePreferencesProfile(input) {
+  const src = input && typeof input === "object" ? input : {};
+  const prefWorkSystems = allowed(src.pref_work_systems, WORK_SYSTEMS);
+  const prefCompensation = allowed(src.pref_compensation, COMPENSATIONS);
+  const prefScope = allowed(src.pref_scope, SCOPES);
+
+  const fieldErrors = {};
+  const missing = [];
+
+  if (prefWorkSystems.length === 0) {
+    fieldErrors.pref_work_systems = "Pilih minimal satu sistem pelaksanaan.";
+    missing.push("sistem pelaksanaan");
+  }
+  if (prefCompensation.length === 0) {
+    fieldErrors.pref_compensation = "Pilih minimal satu jenis kompensasi.";
+    missing.push("jenis kompensasi");
+  }
+  if (prefScope.length === 0) {
+    fieldErrors.pref_scope = "Pilih minimal satu cakupan peluang.";
+    missing.push("cakupan");
+  }
+
+  return {
+    valid: missing.length === 0,
+    fieldErrors,
+    missing,
+    normalized: {
+      pref_work_systems: prefWorkSystems,
+      pref_compensation: prefCompensation,
+      pref_scope: prefScope,
+    },
+  };
+}
+
 export function normalizeProfileInput(input, { allowedInterests = [], currentYear = new Date().getFullYear() } = {}) {
   if (!input || typeof input !== "object") return err("INVALID_PROFILE", "Data profil tidak terbaca");
 
   const basic = validateBasicProfile(input, { currentYear });
-  if (!basic.valid) {
-    return err("MISSING_FIELDS", `Lengkapi: ${basic.missing.join(", ")}.`, {
-      missing: basic.missing,
-      fieldErrors: basic.fieldErrors,
+  const interestsCheck = validateInterestsProfile(input, { allowedInterests });
+  const preferencesCheck = validatePreferencesProfile(input);
+  const missing = [...basic.missing, ...interestsCheck.missing, ...preferencesCheck.missing];
+  const fieldErrors = { ...basic.fieldErrors, ...interestsCheck.fieldErrors, ...preferencesCheck.fieldErrors };
+
+  if (missing.length > 0) {
+    return err("MISSING_FIELDS", `Lengkapi: ${missing.join(", ")}.`, {
+      missing,
+      fieldErrors,
     });
   }
 
@@ -110,14 +185,10 @@ export function normalizeProfileInput(input, { allowedInterests = [], currentYea
 
   return ok({
     ...basic.normalized,
-    interests: allowed(input.interests, allowedInterests),
-    goals: freeList(input.goals, 8, 60),
-    preferred_categories: allowed(input.preferred_categories, CATEGORIES),
+    ...interestsCheck.normalized,
+    ...preferencesCheck.normalized,
     skills: skills.slice(0, 40),
     experiences,
     pref_locations: freeList(input.pref_locations, 8),
-    pref_work_systems: allowed(input.pref_work_systems, WORK_SYSTEMS),
-    pref_compensation: allowed(input.pref_compensation, COMPENSATIONS),
-    pref_scope: allowed(input.pref_scope, SCOPES),
   });
 }

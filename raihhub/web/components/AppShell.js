@@ -43,7 +43,7 @@ export default function AppShell({ active, children }) {
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
 
       <nav
-        aria-label="Navigasi utama"
+        aria-label="Navigasi mobile"
         className="fixed inset-x-0 bottom-0 z-20 grid h-16 grid-cols-4 border-t border-line bg-page md:hidden"
       >
         {NAV.map(({ key, href, label, Icon }) => (
@@ -55,7 +55,7 @@ export default function AppShell({ active, children }) {
               active === key ? "font-semibold text-accent" : "text-muted"
             }`}
           >
-            <Icon filled={key === "saved" && active === key} />
+            {key === "saved" ? <Icon filled={active === key} /> : <Icon />}
             {label}
           </Link>
         ))}
