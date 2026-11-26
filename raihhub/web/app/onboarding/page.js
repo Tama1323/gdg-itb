@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import ProfileForm from "@/components/ProfileForm";
 import ThemeToggle from "@/components/ThemeToggle";
 import { getProfile } from "@/lib/data";
@@ -8,6 +9,8 @@ export const metadata = { title: "Personalisasi profil" };
 
 export default async function OnboardingPage() {
   const { session, data: profile } = await readWithSession("/onboarding", getProfile);
+  if (profile?.onboarded_at) redirect("/home");
+
   const initial = profile || { full_name: session.user.user_metadata?.full_name || "" };
 
   return (
@@ -16,14 +19,7 @@ export default async function OnboardingPage() {
         <Link href="/" className="text-lg font-bold tracking-tight">
           Raih<span className="text-accent">Hub</span>
         </Link>
-        <div className="flex items-center gap-2">
-          {profile?.onboarded_at && (
-            <Link href="/home" className="rounded-inner px-3 py-1.5 text-sm text-muted hover:bg-surface hover:text-ink">
-              Dashboard
-            </Link>
-          )}
-          <ThemeToggle />
-        </div>
+        <ThemeToggle />
       </header>
       <ProfileForm initial={initial} mode="onboarding" hasCv={Boolean(profile?.cv_path)} />
     </div>
