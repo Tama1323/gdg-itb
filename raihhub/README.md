@@ -28,7 +28,7 @@ raihhub/
 
 Gunakan `npm.cmd` di PowerShell bila `npm.ps1` diblokir.
 
-1. **Database**: buka Supabase → SQL Editor, jalankan `supabase/001_init.sql`, `002_official_url.sql`, `003_open_detail_first.sql`, lalu `004_raihhub_profile_and_matching.sql`. Kalau 001–003 sudah pernah dijalankan, cukup jalankan 004.
+1. **Database**: buka Supabase → SQL Editor dan jalankan migrasi `supabase/` secara berurutan hingga `005_dashboard_feed.sql`. Untuk database yang sudah memakai migrasi 004, cukup jalankan 005 sebelum menjalankan web versi ini.
 2. **Scraper**:
    ```powershell
    cd raihhub/scraper
@@ -43,6 +43,10 @@ Gunakan `npm.cmd` di PowerShell bila `npm.ps1` diblokir.
    npm.cmd run dev
    ```
    Buka http://localhost:3000. Upload CV dan embedding profil butuh scraper berjalan (`SCRAPER_URL`, default `http://localhost:5000`); tanpa scraper, skor tetap dihitung dari tag dan aturan.
+
+### Mengukur perpindahan menu
+
+Set `RAIHHUB_PERF_TRACE=1` di lingkungan server untuk mencetak durasi Auth dan query Supabase per operasi, tanpa ID pengguna atau token. Ukur perpindahan antar menu dengan akun yang sudah onboarding dan punya bookmark pada build produksi. Catat waktu dari klik hingga konten utama tampil secara terpisah dari waktu hingga skeleton muncul. Pisahkan kunjungan pertama, ulang, dan refresh sesi.
 
 ## Keamanan
 - `web/` hanya memakai `SUPABASE_SERVICE_ROLE_KEY` di server. Login dijalankan oleh Server Action, token disimpan di cookie `httpOnly`, dan semua query data memakai JWT user sehingga Row Level Security tetap berlaku.

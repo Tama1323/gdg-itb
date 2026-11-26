@@ -1,9 +1,10 @@
 import Link from "next/link";
-import AppShell from "@/components/AppShell";
+import ExploreFilterForm from "@/components/ExploreFilterForm";
+import LinkPending from "@/components/LinkPending";
 import OpportunityCard from "@/components/OpportunityCard";
 import OpportunityDetail from "@/components/OpportunityDetail";
 import { ArrowLeftIcon, SearchIcon } from "@/components/Icons";
-import { getScoredOpportunities, requireProfile } from "@/lib/data";
+import { getDashboardFeed } from "@/lib/data";
 import {
   CATEGORY_LABELS,
   COMPENSATION_LABELS,
@@ -11,7 +12,6 @@ import {
   WORK_SYSTEM_LABELS,
 } from "@/lib/constants.mjs";
 import {
-  filterOpportunities,
   paginate,
   parseExploreState,
   sortOpportunities,
@@ -43,17 +43,16 @@ export default async function ExplorePage({ searchParams }) {
   const params = await searchParams;
   const state = parseExploreState(params);
   const selectedId = typeof params.opportunityId === "string" ? params.opportunityId : null;
-  const { session, profile } = await requireProfile(`/explore${toExploreQuery(state)}`);
-  const { items, today } = await getScoredOpportunities(session.accessToken, profile);
+  const query = toExploreQuery(state);
+  const { items, today, selected: detail } = await getDashboardFeed(`/explore${query}`, { state, selectedId });
 
-  const filtered = sortOpportunities(filterOpportunities(items, state, today), state.sort);
-  const { items: visible, total, hasMore } = paginate(filtered, state.page);
-  const selected = selectedId ? items.find((o) => o.id === selectedId) : null;
+  const { items: visible, total, hasMore } = paginate(sortOpportunities(items, state.sort), state.page);
+  const selected = detail?.status === "active" && detail.deadlineStatus !== "expired" ? detail : null;
   const showScore = state.mode === "for-you";
-  const hrefFor = (o) => `/explore${toExploreQuery(state)}${toExploreQuery(state) ? "&" : "?"}opportunityId=${o.id}`;
+  const hrefFor = (o) => `/explore${query}${query ? "&" : "?"}opportunityId=${o.id}`;
 
   return (
-    <AppShell active="explore">
+    <>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Explore</h1>
@@ -77,12 +76,26 @@ export default async function ExplorePage({ searchParams }) {
               }`}
             >
               {label}
+              <LinkPending />
             </Link>
           ))}
         </nav>
       </div>
 
-      <form method="get" action="/explore" className="mb-4 grid gap-3 border-y border-line py-4">
+      <ExploreFilterForm
+        key={toExploreQuery(state, { page: 1 })}
+        controls={
+          <>
+            <Link href={`/explore${toExploreQuery(parseExploreState({ mode: state.mode }))}`} className="text-sm text-muted hover:text-ink">
+              Reset filter
+              <LinkPending />
+            </Link>
+            <span className="ml-auto text-sm text-muted">
+              <span className="tabular">{total}</span> peluang
+            </span>
+          </>
+        }
+      >
         {state.mode === "all" && <input type="hidden" name="mode" value="all" />}
         <label className="relative block">
           <span className="sr-only">Cari peluang</span>
@@ -115,18 +128,7 @@ export default async function ExplorePage({ searchParams }) {
           <Select name="deadline" label="Tenggat" value={state.deadline} options={DEADLINE_LABELS} />
           <Select name="sort" label="Urutkan" value={state.sort} options={SORT_LABELS} anyLabel={null} />
         </div>
-        <div className="flex items-center gap-3">
-          <button type="submit" className="h-9 rounded-inner bg-accent px-4 text-sm font-semibold text-page hover:bg-accent-hover">
-            Terapkan
-          </button>
-          <Link href={`/explore${toExploreQuery(parseExploreState({ mode: state.mode }))}`} className="text-sm text-muted hover:text-ink">
-            Reset filter
-          </Link>
-          <span className="ml-auto text-sm text-muted">
-            <span className="tabular">{total}</span> peluang
-          </span>
-        </div>
-      </form>
+      </ExploreFilterForm>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <section aria-label="Daftar peluang" className={selected ? "hidden lg:block" : ""}>
@@ -156,6 +158,7 @@ export default async function ExplorePage({ searchParams }) {
                   className="mt-4 flex h-10 items-center justify-center rounded-inner border border-line-strong text-sm font-medium hover:border-accent hover:text-accent"
                 >
                   Muat lebih banyak
+                  <LinkPending />
                 </Link>
               )}
             </>
@@ -183,6 +186,6 @@ export default async function ExplorePage({ searchParams }) {
           </div>
         </aside>
       </div>
-    </AppShell>
+    </>
   );
 }

@@ -2,13 +2,22 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getSession } from "@/lib/session";
 import { userClient } from "@/lib/supabase";
 import { INTEREST_OPTIONS } from "@/lib/constants.mjs";
 import { normalizeProfileInput } from "@/lib/domain/profile.mjs";
 import { parseCv, refreshProfileEmbedding } from "@/lib/scraper";
+import { revalidateOpportunities } from "@/lib/revalidate-opportunities";
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
+
+function revalidateProfile() {
+  revalidatePath("/profile");
+  revalidatePath("/profile/edit");
+  revalidatePath("/onboarding");
+  revalidateOpportunities();
+}
 
 async function sessionOrError() {
   const session = await getSession();
@@ -57,10 +66,14 @@ export async function saveProfile(_prev, formData) {
   if (error) return { error: `Gagal menyimpan profil: ${error.message}` };
 
   const cv = await uploadAndParseCv(session, formData.get("cv"));
-  if (cv.error) return { error: `Profil tersimpan. ${cv.error}` };
-  if (!cv.parsed) await refreshProfileEmbedding(session.accessToken);
+  if (!cv.parsed) {
+    after(async () => {
+      await refreshProfileEmbedding(session.accessToken);
+    });
+  }
 
-  revalidatePath("/", "layout");
+  revalidateProfile();
+  if (cv.error) return { error: `Profil tersimpan. ${cv.error}` };
   const mode = formData.get("mode");
   const notice = cv.warning ? `&notice=${encodeURIComponent(cv.warning)}` : "";
   redirect(mode === "edit" ? `/profile?saved=1${notice}` : `/home?welcome=1${notice}`);
@@ -73,7 +86,7 @@ export async function uploadCv(_prev, formData) {
   const cv = await uploadAndParseCv(session, formData.get("cv"));
   if (cv.skipped) return { error: "Pilih file CV (PDF) terlebih dahulu." };
   if (cv.error) return { error: cv.error };
-  revalidatePath("/", "layout");
+  revalidateProfile();
   if (cv.warning) return { notice: cv.warning };
   return { notice: `CV diproses: ${cv.parsed.skills?.length || 0} keahlian terbaca.` };
 }

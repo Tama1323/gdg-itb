@@ -2,47 +2,35 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { userClient } from "./supabase";
-import { requireSession } from "./session";
+import { readWithSession } from "./session";
+import { measure } from "./performance";
 import { DOMAIN_LABELS } from "./constants.mjs";
 import { scoreOpportunity } from "./domain/relevance.mjs";
 import { deadlineStatus, todayInJakarta } from "./domain/deadline.mjs";
+import { filterOpportunities } from "./domain/explore.mjs";
 
 export const PROFILE_COLUMNS =
   "id, full_name, university, faculty, major, level, semester, entry_year, interests, goals, " +
   "preferred_categories, skills, experiences, pref_locations, pref_work_systems, pref_compensation, " +
   "pref_scope, cv_path, cv_skills, cv_domains, cv_summary, onboarded_at, updated_at";
 
+const UUID_RE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 export const getProfile = cache(async (accessToken, userId) => {
-  const { data, error } = await userClient(accessToken)
+  const { data, error } = await measure("db.profile", () => userClient(accessToken)
     .from("profiles")
     .select(PROFILE_COLUMNS)
     .eq("id", userId)
-    .maybeSingle();
+    .maybeSingle());
   if (error) throw new Error(`Gagal memuat profil: ${error.message}`);
   return data;
 });
 
 /** Wajib login + sudah onboarding. */
 export async function requireProfile(nextPath) {
-  const session = await requireSession(nextPath);
-  const profile = await getProfile(session.accessToken, session.user.id);
+  const { session, data: profile } = await readWithSession(nextPath, getProfile);
   if (!profile?.onboarded_at) redirect("/onboarding");
   return { session, profile };
-}
-
-async function savedDomainCounts(db, userId) {
-  const { data, error } = await db
-    .from("bookmarks")
-    .select("opportunity_id, opportunities(domains)")
-    .eq("user_id", userId);
-  if (error) throw new Error(`Gagal memuat peluang tersimpan: ${error.message}`);
-  const counts = {};
-  const ids = new Set();
-  for (const row of data || []) {
-    ids.add(row.opportunity_id);
-    for (const d of row.opportunities?.domains || []) counts[d] = (counts[d] || 0) + 1;
-  }
-  return { counts, ids };
 }
 
 function decorate(opp, profile, saved, today) {
@@ -55,54 +43,28 @@ function decorate(opp, profile, saved, today) {
   };
 }
 
-/** Semua peluang aktif + skor relevansi untuk user (dipakai Home & Explore). */
-export const getScoredOpportunities = cache(async (accessToken, profile) => {
-  const db = userClient(accessToken);
-  const [{ data, error }, saved] = await Promise.all([
-    db.rpc("opportunity_candidates", { p_include_expired: false, p_limit: 500 }),
-    savedDomainCounts(db, profile.id),
-  ]);
-  if (error) throw new Error(`Gagal memuat peluang: ${error.message}`);
-  const today = todayInJakarta();
-  return { today, items: (data || []).map((o) => decorate(o, profile, saved, today)) };
-});
-
-export const getScoredOpportunity = cache(async (accessToken, profile, id) => {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const db = userClient(accessToken);
-  const [{ data, error }, saved] = await Promise.all([
-    db.rpc("opportunity_candidates", { p_id: id, p_limit: 1 }),
-    savedDomainCounts(db, profile.id),
-  ]);
-  if (error) throw new Error(`Gagal memuat peluang: ${error.message}`);
-  const opp = data?.[0];
-  return opp ? decorate(opp, profile, saved, todayInJakarta()) : null;
-});
-
-export async function getSavedOpportunities(accessToken, profile) {
-  const db = userClient(accessToken);
-  const [{ data: bookmarks, error }, saved] = await Promise.all([
-    db
-      .from("bookmarks")
-      .select("opportunity_id, created_at")
-      .eq("user_id", profile.id)
-      .order("created_at", { ascending: false }),
-    savedDomainCounts(db, profile.id),
-  ]);
-  if (error) throw new Error(`Gagal memuat peluang tersimpan: ${error.message}`);
-  if (!bookmarks?.length) return [];
-
-  const { data, error: oppError } = await db.rpc("opportunity_candidates", {
-    p_include_expired: true,
-    p_limit: 1000,
+/** Satu pembacaan Supabase untuk profil, daftar, detail terpilih, dan sinyal bookmark. */
+export async function getDashboardFeed(nextPath, { state, selectedId, savedOnly = false, detailOnly = false } = {}) {
+  const { session, data } = await readWithSession(nextPath, async (accessToken) => {
+    const operation = detailOnly ? "detail" : savedOnly ? "saved" : state ? "explore" : "home";
+    const { data, error } = await measure(`db.feed.${operation}`, () => userClient(accessToken).rpc("dashboard_feed", {
+      p_category: state?.category || null,
+      p_selected_id: UUID_RE.test(selectedId || "") ? selectedId : null,
+      p_saved: savedOnly,
+      p_detail_only: detailOnly,
+    }));
+    if (error) throw new Error(`Gagal memuat peluang: ${error.message}`);
+    return data;
   });
-  if (oppError) throw new Error(`Gagal memuat peluang: ${oppError.message}`);
-  const byId = new Map((data || []).map((o) => [o.id, o]));
+  const profile = data?.profile;
+  if (!profile) redirect("/onboarding");
+  if (profile.id !== session.user.id) throw new Error("Profil tidak cocok dengan sesi.");
+
   const today = todayInJakarta();
-  return bookmarks
-    .map((b) => byId.get(b.opportunity_id))
-    .filter(Boolean)
-    .map((o) => decorate(o, profile, saved, today));
+  const saved = { ids: new Set(data.saved_ids), counts: data.saved_domains };
+  const rows = state ? filterOpportunities(data.items, state, today) : data.items;
+  const selected = data.selected ? decorate(data.selected, profile, saved, today) : null;
+  return { session, profile, today, selected, items: rows.map((o) => decorate(o, profile, saved, today)) };
 }
 
 export async function logView(accessToken, userId, opportunityId) {

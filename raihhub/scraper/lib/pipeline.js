@@ -179,7 +179,7 @@ export async function processCv(userId, cvPath) {
   return cv;
 }
 
-const PROFILE_COLUMNS = "major, level, semester, interests, goals, skills, experiences, cv_skills, cv_summary";
+const PROFILE_COLUMNS = "major, level, semester, interests, goals, skills, experiences, cv_skills, cv_summary, updated_at";
 
 /** Teks profil untuk embedding: minat, keahlian, dan pengalaman (PRD §6.2, abstrak §6). */
 export function profileText(p) {
@@ -205,6 +205,13 @@ export async function refreshProfileEmbedding(userId) {
   const { data: p, error } = await sb.from("profiles").select(PROFILE_COLUMNS).eq("id", userId).single();
   if (error) throw error;
   const [embedding] = await embed([profileText(p)], "query");
-  if (embedding) await sb.from("profiles").update({ embedding }).eq("id", userId);
-  return Boolean(embedding);
+  if (!embedding) return false;
+  // Simpan hanya jika input profil belum berubah sejak proses embedding dimulai.
+  const { data, error: updateError } = await sb.from("profiles").update({ embedding })
+    .eq("id", userId)
+    .eq("updated_at", p.updated_at)
+    .select("id")
+    .maybeSingle();
+  if (updateError) throw updateError;
+  return Boolean(data);
 }

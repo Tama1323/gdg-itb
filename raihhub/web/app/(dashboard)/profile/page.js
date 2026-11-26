@@ -1,5 +1,4 @@
 import Link from "next/link";
-import AppShell from "@/components/AppShell";
 import CvUploadForm from "@/components/CvUploadForm";
 import { requireProfile } from "@/lib/data";
 import {
@@ -39,7 +38,7 @@ export default async function ProfilePage({ searchParams }) {
   const { session, profile: p } = await requireProfile("/profile");
 
   return (
-    <AppShell active="profile">
+    <>
       <div className="max-w-3xl">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -115,6 +114,6 @@ export default async function ProfilePage({ searchParams }) {
           <CvUploadForm hasCv={Boolean(p.cv_path)} />
         </Section>
       </div>
-    </AppShell>
+    </>
   );
 }

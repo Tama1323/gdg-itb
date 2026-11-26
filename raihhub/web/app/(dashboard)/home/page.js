@@ -1,9 +1,8 @@
 import Link from "next/link";
-import AppShell from "@/components/AppShell";
 import { ArrowLeftIcon, CalendarIcon } from "@/components/Icons";
 import OpportunityCard, { DeadlineText } from "@/components/OpportunityCard";
 import SaveButton from "@/components/SaveButton";
-import { getScoredOpportunities, requireProfile } from "@/lib/data";
+import { getDashboardFeed } from "@/lib/data";
 import { CLOSING_SOON_DAYS } from "@/lib/domain/deadline.mjs";
 import { sortOpportunities } from "@/lib/domain/explore.mjs";
 
@@ -61,8 +60,7 @@ function ClosingSoon({ items, today }) {
 
 export default async function HomePage({ searchParams }) {
   const { welcome, notice } = await searchParams;
-  const { session, profile } = await requireProfile("/home");
-  const { items, today } = await getScoredOpportunities(session.accessToken, profile);
+  const { profile, items, today } = await getDashboardFeed("/home");
 
   const forYou = sortOpportunities(items, "relevance").slice(0, 6);
   const closingSoon = sortOpportunities(
@@ -81,7 +79,7 @@ export default async function HomePage({ searchParams }) {
     ) : null;
 
   return (
-    <AppShell active="home">
+    <>
       <header className="mb-8 border-b border-line pb-6 sm:mb-10 sm:pb-8">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
@@ -127,6 +125,6 @@ export default async function HomePage({ searchParams }) {
           </Block>
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

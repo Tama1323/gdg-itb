@@ -1,18 +1,14 @@
 import Link from "next/link";
-import AppShell from "@/components/AppShell";
 import OpportunityCard from "@/components/OpportunityCard";
-import { getSavedOpportunities, requireProfile } from "@/lib/data";
-import { todayInJakarta } from "@/lib/domain/deadline.mjs";
+import { getDashboardFeed } from "@/lib/data";
 
 export const metadata = { title: "Tersimpan" };
 
 export default async function SavedPage() {
-  const { session, profile } = await requireProfile("/saved");
-  const items = await getSavedOpportunities(session.accessToken, profile);
-  const today = todayInJakarta();
+  const { items, today } = await getDashboardFeed("/saved", { savedOnly: true });
 
   return (
-    <AppShell active="saved">
+    <>
       <h1 className="mb-1 text-2xl font-semibold">Peluang tersimpan</h1>
       <p className="mb-4 text-sm text-muted">
         Peluang yang tenggatnya sudah lewat tetap ada di sini dengan label Expired.
@@ -31,6 +27,6 @@ export default async function SavedPage() {
           ))}
         </div>
       )}
-    </AppShell>
+    </>
   );
 }

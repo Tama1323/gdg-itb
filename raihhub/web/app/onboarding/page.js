@@ -2,13 +2,12 @@ import Link from "next/link";
 import ProfileForm from "@/components/ProfileForm";
 import ThemeToggle from "@/components/ThemeToggle";
 import { getProfile } from "@/lib/data";
-import { requireSession } from "@/lib/session";
+import { readWithSession } from "@/lib/session";
 
 export const metadata = { title: "Personalisasi profil" };
 
 export default async function OnboardingPage() {
-  const session = await requireSession("/onboarding");
-  const profile = await getProfile(session.accessToken, session.user.id);
+  const { session, data: profile } = await readWithSession("/onboarding", getProfile);
   const initial = profile || { full_name: session.user.user_metadata?.full_name || "" };
 
   return (

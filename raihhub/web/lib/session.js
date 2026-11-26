@@ -3,11 +3,13 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { authClient } from "./supabase";
+import { measure } from "./performance";
 
 export const ACCESS_COOKIE = "rh_at";
 export const REFRESH_COOKIE = "rh_rt";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 const EXPIRY_SKEW_MS = 15_000;
+const UUID_RE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 const cookieOptions = {
   httpOnly: true,
@@ -17,14 +19,24 @@ const cookieOptions = {
   maxAge: COOKIE_MAX_AGE,
 };
 
-function tokenExpiresAt(token) {
+function readClaims(token) {
   try {
-    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
-    return typeof payload.exp === "number" ? payload.exp * 1000 : 0;
+    return JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
   } catch {
-    return 0;
+    return null;
   }
 }
+
+const sessionCandidate = cache(async () => {
+  const store = await cookies();
+  const accessToken = store.get(ACCESS_COOKIE)?.value;
+  const hasRefresh = Boolean(store.get(REFRESH_COOKIE)?.value);
+  const claims = accessToken ? readClaims(accessToken) : null;
+  const expiresAt = typeof claims?.exp === "number" ? claims.exp * 1000 : 0;
+  if (expiresAt - EXPIRY_SKEW_MS < Date.now()) return { hasRefresh };
+  const userId = typeof claims?.sub === "string" && UUID_RE.test(claims.sub) ? claims.sub : null;
+  return { accessToken, hasRefresh, userId };
+});
 
 /** Hanya boleh dipanggil dari Server Action / Route Handler (yang boleh menulis cookie). */
 export async function writeSession(session) {
@@ -44,13 +56,10 @@ export async function clearSession() {
  * Token diverifikasi ke Supabase Auth, bukan hanya didekode.
  */
 export const getSession = cache(async () => {
-  const store = await cookies();
-  const accessToken = store.get(ACCESS_COOKIE)?.value;
-  const hasRefresh = Boolean(store.get(REFRESH_COOKIE)?.value);
+  const { accessToken, hasRefresh } = await sessionCandidate();
   if (!accessToken) return hasRefresh ? { needsRefresh: true } : null;
-  if (tokenExpiresAt(accessToken) - EXPIRY_SKEW_MS < Date.now()) return hasRefresh ? { needsRefresh: true } : null;
 
-  const { data, error } = await authClient().auth.getUser(accessToken);
+  const { data, error } = await measure("auth.getUser", () => authClient().auth.getUser(accessToken));
   if (error || !data?.user) return hasRefresh ? { needsRefresh: true } : null;
   return { user: data.user, accessToken };
 });
@@ -64,6 +73,24 @@ export async function requireSession(nextPath) {
   const next = encodeURIComponent(safeNext(nextPath));
   if (session?.needsRefresh) redirect(`/auth/refresh?next=${next}`);
   redirect(`/login?next=${next}`);
+}
+
+/** Jalankan pembacaan RLS bersamaan dengan Auth. Pakai hasilnya setelah identitas dikonfirmasi. */
+export async function readWithSession(nextPath, read) {
+  const candidate = await sessionCandidate();
+  const pending = candidate.userId
+    ? Promise.resolve()
+      .then(() => read(candidate.accessToken, candidate.userId))
+      .then((data) => ({ data }), (error) => ({ error }))
+    : null;
+  const session = await requireSession(nextPath);
+  if (!pending || candidate.userId !== session.user.id || candidate.accessToken !== session.accessToken) {
+    return { session, data: await read(session.accessToken, session.user.id) };
+  }
+
+  const result = await pending;
+  if ("error" in result) throw result.error;
+  return { session, data: result.data };
 }
 
 export { safeNext };
