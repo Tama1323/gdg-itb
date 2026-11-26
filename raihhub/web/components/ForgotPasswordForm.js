@@ -1,12 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { forgotPassword } from "@/app/actions/auth";
+import { RECOVERY_TAB_CHANNEL } from "@/lib/recovery-tab";
 import SubmitButton from "./SubmitButton";
 
 export default function ForgotPasswordForm() {
   const [state, action] = useActionState(forgotPassword, {});
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+
+    const channel = new BroadcastChannel(RECOVERY_TAB_CHANNEL);
+    channel.onmessage = ({ data }) => {
+      if (data?.type !== "reset-ready" || typeof data.flow !== "string") return;
+
+      channel.onmessage = null;
+      channel.postMessage({ type: "reset-accepted", flow: data.flow });
+      window.focus();
+      window.location.replace(`/reset-password?flow=${encodeURIComponent(data.flow)}`);
+    };
+    channel.postMessage({ type: "forgot-ready" });
+
+    return () => channel.close();
+  }, []);
 
   return (
     <form action={action} className="grid gap-4">

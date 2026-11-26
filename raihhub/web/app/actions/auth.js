@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { authClient } from "@/lib/supabase";
+import { INVALID_RESET_LINK, RESET_PATH, recoveryCookieName } from "@/lib/recovery";
 import { ACCESS_COOKIE, clearSession, safeNext, writeSession } from "@/lib/session";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -74,7 +75,6 @@ export async function forgotPassword(_prev, formData) {
 export async function resetPassword(_prev, formData) {
   const password = String(formData.get("password") || "");
   const confirmPassword = String(formData.get("confirm_password") || "");
-  const tokenHash = String(formData.get("token_hash") || "");
 
   if (password.length < 8) {
     return { error: "Kata sandi minimal 8 karakter." };
@@ -84,20 +84,23 @@ export async function resetPassword(_prev, formData) {
     return { error: "Konfirmasi kata sandi tidak sesuai." };
   }
 
-  if (!tokenHash) {
-    return { error: "Link reset kata sandi tidak valid." };
-  }
+  const cookieName = recoveryCookieName(formData.get("flow"));
+  const store = await cookies();
+  const recoverySession = cookieName && store.get(cookieName)?.value;
+  if (!recoverySession) return { error: INVALID_RESET_LINK };
 
   const supabase = authClient();
-
-  const { data, error: verifyError } = await supabase.auth.verifyOtp({
-    token_hash: tokenHash,
-    type: "recovery",
-  });
-
-  if (verifyError || !data?.session) {
-    return { error: "Link reset tidak valid atau sudah kedaluwarsa." };
+  let sessionTokens;
+  try {
+    sessionTokens = JSON.parse(recoverySession);
+  } catch {
+    return { error: INVALID_RESET_LINK };
   }
+  if (typeof sessionTokens?.access_token !== "string" || typeof sessionTokens?.refresh_token !== "string") {
+    return { error: INVALID_RESET_LINK };
+  }
+  const { error: sessionError } = await supabase.auth.setSession(sessionTokens);
+  if (sessionError) return { error: INVALID_RESET_LINK };
 
   const { error } = await supabase.auth.updateUser({
     password,
@@ -110,6 +113,7 @@ export async function resetPassword(_prev, formData) {
   }
 
   await supabase.auth.signOut();
+  store.set(cookieName, "", { path: RESET_PATH, maxAge: 0 });
   await clearSession();
 
   redirect("/login");

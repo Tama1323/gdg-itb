@@ -1,16 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { resetPassword } from "@/app/actions/auth";
+import { RECOVERY_TAB_CHANNEL } from "@/lib/recovery-tab";
 import SubmitButton from "./SubmitButton";
 
-export default function ResetPasswordForm( {tokenHash} ) {
+export default function ResetPasswordForm({ flow }) {
   const [state, action] = useActionState(resetPassword, {});
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+
+    const channel = new BroadcastChannel(RECOVERY_TAB_CHANNEL);
+    const announce = () => channel.postMessage({ type: "reset-ready", flow });
+    channel.onmessage = ({ data }) => {
+      if (data?.type === "forgot-ready") announce();
+      if (data?.type === "reset-accepted" && data.flow === flow) {
+        channel.onmessage = null;
+        window.close();
+      }
+    };
+    announce();
+
+    const timeout = window.setTimeout(() => channel.close(), 10_000);
+    return () => {
+      window.clearTimeout(timeout);
+      channel.close();
+    };
+  }, [flow]);
 
   return (
     <form action={action} className="grid gap-4">
-        <input type="hidden" name="token_hash" value={tokenHash} />
+      <input type="hidden" name="flow" value={flow} />
       <label className="grid gap-1.5 text-sm font-medium">
         <span>
           Kata sandi baru <span className="text-red-500">*</span>
