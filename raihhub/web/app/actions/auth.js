@@ -47,7 +47,70 @@ export async function register(_prev, formData) {
 
 export async function logout() {
   const accessToken = (await cookies()).get(ACCESS_COOKIE)?.value;
-  if (accessToken) await authClient().auth.admin.signOut(accessToken).catch(() => {});
+  if (accessToken) await authClient().auth.admin.signOut(accessToken).catch(() => { });
   await clearSession();
   redirect("/");
+}
+
+export async function forgotPassword(_prev, formData) {
+  const email = String(formData.get("email") || "").trim().toLowerCase();
+
+  if (!EMAIL_RE.test(email)) {
+    return { error: "Format email tidak valid." };
+  }
+
+  const { error } = await authClient().auth.resetPasswordForEmail(email);
+
+  if (error) {
+    console.error("Reset password error:", error);
+    return { error: error.message };
+  }
+
+  return {
+    notice: "Jika email terdaftar, link reset kata sandi akan dikirim."
+  };
+}
+
+export async function resetPassword(_prev, formData) {
+  const password = String(formData.get("password") || "");
+  const confirmPassword = String(formData.get("confirm_password") || "");
+  const tokenHash = String(formData.get("token_hash") || "");
+
+  if (password.length < 8) {
+    return { error: "Kata sandi minimal 8 karakter." };
+  }
+
+  if (password !== confirmPassword) {
+    return { error: "Konfirmasi kata sandi tidak sesuai." };
+  }
+
+  if (!tokenHash) {
+    return { error: "Link reset kata sandi tidak valid." };
+  }
+
+  const supabase = authClient();
+
+  const { data, error: verifyError } = await supabase.auth.verifyOtp({
+    token_hash: tokenHash,
+    type: "recovery",
+  });
+
+  if (verifyError || !data?.session) {
+    return { error: "Link reset tidak valid atau sudah kedaluwarsa." };
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    password,
+  });
+
+  if (error) {
+    return {
+      error: "Gagal mengubah kata sandi. Silakan minta link reset baru."
+    };
+  }
+
+  await supabase.auth.signOut();
+  await clearSession();
+
+  redirect("/login");
 }

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import AuthForm from "@/components/AuthForm";
 import AuthLayout from "@/components/AuthLayout";
 import { getSession, safeNext } from "@/lib/session";
+import Link from "next/link";
 
 export const metadata = { title: "Masuk" };
 

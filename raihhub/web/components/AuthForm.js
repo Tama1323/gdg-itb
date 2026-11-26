@@ -35,6 +35,15 @@ export default function AuthForm({ mode, next = "" }) {
         {isRegister && <span className="text-xs font-normal text-muted">Minimal 8 karakter.</span>}
       </label>
 
+      {!isRegister && (
+        <Link
+          href="/login/forgot-password"
+          className="text-sm text-accent hover:underline"
+        >
+          Lupa password?
+        </Link>
+      )}
+
       <p role="status" aria-live="polite" className="min-h-5 text-sm">
         {state?.error && <span className="text-err">{state.error}</span>}
         {state?.notice && <span className="text-ok">{state.notice}</span>}
